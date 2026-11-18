@@ -34,6 +34,7 @@ namespace xbmp::tools::filters
         std::uint32_t   SumTotal    = 0;
 
         xcolori   FinalColor;
+        FinalColor.m_Value = 0;          // (alpha, and the colour when no neighbour counts, were left uninitialised: /analyze C6001)
 
         const bool YWrapping   = Bitmap.getVWrapMode() == xbitmap::wrap_mode::WRAP;
         const bool XWrapping   = Bitmap.getUWrapMode() == xbitmap::wrap_mode::WRAP;

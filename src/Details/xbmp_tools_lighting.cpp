@@ -379,6 +379,10 @@ namespace xbmp::tools::lighting
         case 5: // -Z
             dir = xmath::fvec3(-u, -v, -1.0f);
             break;
+        default: // (a face outside 0..5 is a caller bug: say so, and give a defined direction - /analyze C6001)
+            assert(false);
+            dir = xmath::fvec3(0.0f, 0.0f, 1.0f);
+            break;
         }
         return dir.NormalizeSafeCopy();
     }
