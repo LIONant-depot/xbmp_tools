@@ -209,6 +209,23 @@ namespace xbmp::tools::loader
             return xerr::create_f<xbmp::tools::state, "Fail to load image">();
         File.reset();
 
+        // Grey with transparency (two channels: grey, alpha) has no format of its own here; it was called R5G6B5, which reads its bytes as a
+        // packed colour (wrong colours). It becomes four channels, the grey in all three (2026-12-31). One channel alone stays R8: a grey picture,
+        // which the texture compiler widens to grey in all three (xtexture_compiler.cpp), and a data map reads as it is
+        if( nChannels == 2 )
+        {
+            auto* pWide = static_cast<unsigned char*>(std::malloc(std::size_t(W) * H * 4));
+            if( pWide == nullptr ) { stbi_image_free(pData); return xerr::create_f<xbmp::tools::state, "Out of memory widening a grey and alpha image">(); }
+            for( std::size_t i = 0, n = std::size_t(W) * H; i < n; ++i )
+            {
+                pWide[i * 4 + 0] = pWide[i * 4 + 1] = pWide[i * 4 + 2] = pData[i * 2 + 0];
+                pWide[i * 4 + 3] = pData[i * 2 + 1];
+            }
+            stbi_image_free(pData);
+            pData     = pWide;
+            nChannels = 4;
+        }
+
         const auto DataSize      = (W * H * nChannels * sizeof(std::uint8_t));
         const auto TotalDataSize = DataSize + sizeof(int);
 

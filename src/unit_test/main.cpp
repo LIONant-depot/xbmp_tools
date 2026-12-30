@@ -4,8 +4,9 @@
 #include "dependencies/xstrtool/source/xstrtool.cpp"
 #include "dependencies/xbmp_tools/src/xbmp_tools.cpp"
 #include "xbmp_tools_mips_unittest.h"
+#include "xbmp_tools_loader_unittest.h"
 
 int main()
 {
-    return xbmp::tools::mips::unit_test::Test();
+    return xbmp::tools::mips::unit_test::Test() + xbmp::tools::loader::unit_test::Test();
 }
